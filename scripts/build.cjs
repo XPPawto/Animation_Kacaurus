@@ -37,10 +37,34 @@ function checkInput() {
   if (!Number.isInteger(W) || W % 18 || W < 180)
     throw Error('Width must be a multiple of 18 (minimum 180)')
   if (!Array.isArray(data.shots) || !data.shots.length) throw Error('Scene needs at least one shot')
+  const bounds = {
+    reflections: [0, 1],
+    mirrorScale: [0.25, 1],
+    bloom: [0, 2],
+    volume: [0, 2],
+    gradeStrength: [0, 1],
+    fog: [0, 1],
+  }
+  function validate(settings, where) {
+    for (const [key, [lo, hi]] of Object.entries(bounds)) {
+      const n = settings.grade?.[key]
+      if (n !== undefined && (!Number.isFinite(n) || n < lo || n > hi))
+        throw Error(where + ' grade.' + key + ' must be between ' + lo + ' and ' + hi)
+    }
+    if (
+      settings.seed !== undefined &&
+      (!Number.isInteger(settings.seed) || settings.seed < 0 || settings.seed > 4294967295)
+    )
+      throw Error(where + ' seed must be a uint32')
+    if (settings.parked !== undefined && typeof settings.parked !== 'boolean')
+      throw Error(where + ' parked must be boolean')
+  }
+  validate(data, 'Scene')
   let duration = 0
   for (const [i, shot] of data.shots.entries()) {
     if (!Number.isFinite(shot.duration) || shot.duration <= 0)
       throw Error('Invalid duration for shot ' + (i + 1))
+    validate(shot, 'Shot ' + (i + 1))
     duration += shot.duration
   }
   if (options.snap) {
@@ -143,7 +167,8 @@ async function run() {
     for (let t of options.snap.split(',').map(Number)) {
       let name = path.join(folder, 'frame-' + t.toFixed(3) + '.png')
       fs.writeFileSync(name, await grab(t, true))
-      console.log(name)
+      const city = await p.evaluate(() => st.cityStats?.())
+      console.log(name, city ? JSON.stringify(city) : '')
     }
   }
   if (options.movie) {
@@ -166,7 +191,18 @@ async function run() {
         '-i',
         'pipe:0',
         ...(sound
-          ? ['-i', path.resolve(sound), '-map', '0:v', '-map', '1:a:0', '-c:a', 'aac', '-b:a', '160k']
+          ? [
+              '-i',
+              path.resolve(sound),
+              '-map',
+              '0:v',
+              '-map',
+              '1:a:0',
+              '-c:a',
+              'aac',
+              '-b:a',
+              '160k',
+            ]
           : []),
         '-c:v',
         'libx264',

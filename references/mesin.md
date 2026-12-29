@@ -47,9 +47,43 @@ Pakai satu berkas JSON UTF-8. Contoh pengaturan satu pengambilan gambar untuk me
 
 ## Ruang, benda dan warna
 
-Nilai `set` bisa berupa `rumah`, `gang` atau `polos`. Pilih light rumah, lampu, redup, siang, malam, hujan. Hujan juga menyalakan rintik layar, beri rain false pada interior. Gunakan grade pada shot untuk mengatur sun arah tiga angka, gain dan fill pengali warna terang dan teduh, lines ketebalan visual kontur, dof kekuatan defokus, aa skala supersampling default 1,25. `sunZ` menggeser pusat area bayangan ke arah Z. `samples` pada shot menerima nilai 1 sampai 5 untuk mengambil beberapa sampel waktu per frame agar gerak cepat lebih halus. Mulai di nilai bawaan. Pastikan mata tetap terbaca di bagian teduh. Lihat variabel climates dan fragmentShader dalam look.js.
+Nilai `set` bisa berupa `rumah`, `gang`, `kota` atau `polos`. Pilih light rumah, lampu, redup, siang, malam, hujan. Hujan juga menyalakan rintik layar, beri rain false pada interior. Gunakan grade pada shot untuk mengatur sun arah tiga angka, gain dan fill pengali warna terang dan teduh, lines ketebalan visual kontur, dof kekuatan defokus, aa skala supersampling default 1,25. `sunZ` menggeser pusat area bayangan ke arah Z. `samples` pada shot menerima nilai 1 sampai 5 untuk mengambil beberapa sampel waktu per frame agar gerak cepat lebih halus. Mulai di nilai bawaan. Pastikan mata tetap terbaca di bagian teduh. Lihat variabel climates dan fragmentShader dalam look.js.
 
 `props` adalah daftar objek dengan kind, at [x,y,z], yaw dan scale. Ember, meja dan kursi bertumpu di lantai, catatan berisi lines teks dan terbaring di bidang XZ. Gunakan nama kind huruf kecil. Tinggi meja 1,367. Letakkan kertas sekitar 1,37. Kursi untuk action duduk berada sedikit di belakang panggul. Catatan bisa diberi yaw 180 agar terbaca dari sisi sebaliknya. Benda mendukung keys untuk at dan yaw. Pasang prop berupa buku atau paket pada actor, atur propColor dan carry [x,y,z] untuk mengunci dua tangan ke objek. Jangan tambahkan duplikat di props. Untuk melepas atau menyerahkan, samakan koordinat dunia pada frame pergantian pemilik. Bila butuh gerak khusus, salin assets dan perluas fungsi prop, stage dan pose. Untuk karakter duduk dengan rok panjang atau jas hujan, buat varian kain terlipat atau komponasikan pinggang ke atas.
+
+## Kota dan cahaya
+
+`kota` dan `gang` memuat kawasan yang sama. Rumah di tepi jalan, genteng, kabel, pohon, motor, dan dua warung berada di [desa.js](../assets/desa.js) dan [kota.js](../assets/kota.js). Lihat [contoh 8 sudut](../examples/kota.json). Contoh minimal ini memakai kamera yang perlahan mendekat setelah hujan.
+
+```json
+{
+  "set": "kota",
+  "seed": 20262,
+  "light": "malam",
+  "grade": { "reflections": 0.72, "bloom": 0.65, "volume": 0.9, "dof": 0.12 },
+  "shots": [{
+    "duration": 3,
+    "camera": {
+      "from": [0.5, 3.19, 9.46], "to": [-0.36, 2.96, -2], "fov": 57,
+      "keys": [{ "t": 3, "from": [0.02, 2.9, 8.34] }]
+    },
+    "actors": [{ "id": "n", "type": "jaket", "x": -0.6, "yaw": 17, "cut": "wave" }]
+  }]
+}
+```
+
+Atur `seed`, `parked` dan `grade` di tingkat adegan atau per shot. Nilai per shot didahulukan. Seed kota berupa bilangan bulat 0–4294967295, nilai awal 20262. Seed aktor boleh pecahan. `parked: false` menyembunyikan kedua motor parkir. Log setiap PNG menampilkan jumlah komponen instans, kelompok geometri dan tanda tata letak `layout` dari transformasi instans. Perubahan bahan menyala dapat menambah kelompok tanpa memindah bangunan.
+
+| Parameter dalam `grade` | Rentang dan penggunaan |
+| --- | --- |
+| `reflections` | 0–1. Bawaan 0,65 saat hujan di jalan dan 0 saat kering. Untuk gerimis yang sudah reda gunakan `rain: false` di shot. Kamera kedua dicerminkan terhadap Y = 0, lalu diproyeksikan ke permukaan jalan. |
+| `mirrorScale` | 0,25–1. Resolusi pantulan relatif terhadap lebar dan tinggi hasil. Mulai dari 0,55. Turunkan ke 0,35 saat mencoba blocking. |
+| `bloom` | 0–2. Bawaan 0,67 malam, 0,32 hujan, 0,29 lainnya. Masker emisi memeriksa kedalaman sebelum pengaburan dua arah. Lampu dekat dan jam memakai pijar, jendela instans jauh memakai warna emisi saja. |
+| `volume` | 0–2. Pencahayaan volumetrik mengambil 20 sampel sepanjang sinar kamera sampai 26 satuan. Siang menggunakan bayangan matahari, malam menggunakan empat kerucut lampu jalan. Mulai dari 0,52 siang dan 0,93 malam di jalan. |
+| `gradeStrength` | 0–1. Atur kekuatan koreksi warna akhir. 0 mempertahankan pencahayaan dasar, 1 menerapkan seluruh koreksi. |
+| `fog` | 0–1. Kepadatan atmosfer mulai jarak 7. Di jalan gunakan sekitar 0,0087 siang, 0,008 malam, 0,017 hujan. |
+
+Pemain paling aman berada di tengah gang, sekitar X ±3, Z ±14. Atur lintasan agar menghindari objek karena mesin tidak menghitung tabrakan otomatis. Model jauh lebih sederhana. Kamera udara ditujukan untuk memandang keluar dari blok pusat. Jangkauan kamera 275 satuan. Bidang pantul mengikuti permukaan jalan utama yang datar. Trotoar, kaca jendela dan lereng tidak memiliki kamera cermin terpisah. Untuk uji gerak cepat, gunakan lebar 270 dan matikan `reflections`, `bloom`, serta `volume`. Pulihkan efek sebelum menyetujui gambar akhir.
 
 ## Dialog
 

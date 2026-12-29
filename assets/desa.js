@@ -1,5 +1,6 @@
 import {
   T,
+  pbr,
   box,
   group,
   mesh,
@@ -15,6 +16,7 @@ import {
   seeded,
   rad,
 } from './look.js'
+import { district } from './kota.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 const ivory = '#f3e8d6',
   sill = '#ece0c8',
@@ -25,7 +27,7 @@ function batch(root) {
   let buckets = new Map(),
     inv = root.matrixWorld.clone().invert()
   root.traverse((a) => {
-    if (!a.isMesh || a.layers.mask !== 1 || a.material.transparent) return
+    if (!a.isMesh || a.userData.lantern || a.layers.mask !== 1 || a.material.transparent) return
     if (!buckets.has(a.material)) buckets.set(a.material, [])
     buckets.get(a.material).push(a)
   })
@@ -51,7 +53,7 @@ function map(w, h, u, v, draw) {
   t.repeat.set(u, v)
   return t
 }
-function ground(w, r) {
+function ground(w, r, wet) {
   const t = map(768, 1536, 1, 3, (g, b, h) => {
     g.fillStyle = '#918781'
     g.fillRect(0, 0, b, h)
@@ -100,7 +102,9 @@ function ground(w, r) {
       g.fillRect(i ? b - 104 : 0, 0, 104, h)
     }
   })
-  plane(w, 0, 0, -6, 6.38, 38.28, surface(t, 0.06)).rotation.x = -Math.PI / 2
+  const lane = plane(w, 0, 0, -6, 6.38, 38.28, pbr(t, 'road', wet))
+  lane.rotation.x = -Math.PI / 2
+  if (wet) lane.layers.set(2)
   box(w, 0, -0.33, -6, 30, 0.12, 41, '#464344', 0)
   for (let a of [-1, 1]) {
     box(w, 3.19 * a, -0.126, -6, 0.068, 0.25, 38.28, '#7b726c', 0)
@@ -113,7 +117,7 @@ function ground(w, r) {
     }
   }
 }
-function window(p, x, z, width, door, c) {
+function window(p, x, z, width, door, c, lit = false) {
   const h = door ? 2.92 : 1.99,
     cy = door ? 1.69 : 2.01
   box(p, x, cy, z + 0.011, width + 0.156, h + 0.137, 0.117, c, 0.012)
@@ -137,7 +141,11 @@ function window(p, x, z, width, door, c) {
         width / count - 0.032,
         h - 0.37,
         0.021,
-        i === 0 ? '#718081' : '#929ea0',
+        lit
+          ? surface(i === 0 ? '#ffc476' : '#ffdb92', 0.15, 0.28)
+          : i === 0
+            ? '#526975'
+            : '#7e9697',
       )
       if (i > 0) box(p, cx - width / (2 * count), cy, z + 0.149, 0.041, h - 0.028, 0.048, c)
     }
@@ -147,20 +155,77 @@ function window(p, x, z, width, door, c) {
   for (let i = 0; i < 4; i++)
     box(p, x + (i - 1.5) * 0.258, 3.441, z + 0.038, 0.18, 0.127, 0.021, '#846e60')
 }
-function cottage(parent, idx, col, side, tiles, porch, r) {
+function cottage(parent, idx, col, side, tiles, porch, r, night, variant) {
   const p = group(parent),
     c = idx % 3 === 1 ? '#ad7655' : ivory
   const width = 7.75,
     h = 4.08 + r() * 0.24
-  box(p, 0, h * 0.5 + 0.158, -2.63, width, h, 5.26, col, 0.01)
+  box(p, 0, h * 0.5 + 0.158, -2.63, width, h, 5.26, pbr(col), 0.01)
   box(p, 0, 0.34, -1.842, width + 0.04, 0.347, 6.96, sill, 0.025)
   for (let a of [-1, 1]) {
     box(p, a * 3.655, 2.168, 0.054, 0.227, 4.11, 0.271, ivory)
     box(p, a * 3.655, 0.568, 0.061, 0.277, 0.734, 0.321, sill)
   }
-  window(p, -1.89, 0, 2.426, false, c)
+  window(p, -1.89, 0, 2.426, false, c, night && variant !== 1)
   window(p, 0.596, 0, 1.247, true, idx % 2 ? '#754c35' : ivory)
-  window(p, 2.415, 0, 1.259, false, c)
+  window(p, 2.415, 0, 1.259, false, c, night && variant === 1)
+  // A veranda light, plaque, slatted gate and two awning profiles.
+  const accent = ['#458979', '#ba4a35', '#576e7d', '#956343'][variant]
+  box(p, 1.505, 2.77, 0.141, 0.075, 0.229, 0.279, shade)
+  box(
+    p,
+    1.505,
+    2.78,
+    0.285,
+    0.197,
+    0.294,
+    0.139,
+    surface('#ffedb3', 0.1, night ? 0.69 : 0.02),
+    0.021,
+  )
+  box(p, 1.505, 2.947, 0.285, 0.245, 0.061, 0.183, shade)
+  if (variant !== 0) {
+    const label = canvas(160, 88, (g, w, h) => {
+      g.fillStyle = accent
+      g.fillRect(0, 0, w, h)
+      g.lineWidth = 4
+      g.strokeStyle = '#f5ebdc'
+      g.strokeRect(6, 6, w - 12, h - 12)
+      g.fillStyle = '#fff2dc'
+      g.font = 'bold 62px Arial'
+      g.textAlign = 'center'
+      g.fillText(String(2 * idx + (variant === idx ? 11 : 12)), 80, 66)
+    })
+    plane(p, -0.346, 1.166, 2.213, 0.462, 0.261, label)
+  }
+  if (variant === 1 || variant === 2) {
+    for (let i = 0; i < 9; i++) {
+      const color = variant === 1 && i % 2 ? ivory : accent
+      box(p, -3.21 + i * 0.333, 3.089, 0.531, 0.334, 0.075, 1.019, color).rotation.x = 0.21
+      box(p, -3.21 + i * 0.333, 2.922, 1.021, 0.334, 0.144, 0.049, color)
+    }
+  }
+  if (variant === 2 || variant === 3) {
+    for (let i = 0; i < 8; i++)
+      box(
+        p,
+        -0.124 + i * 0.203,
+        0.973,
+        2.06,
+        0.149,
+        1.198,
+        0.058,
+        variant === 2 ? accent : wood,
+        0.01,
+      )
+    for (let y of [0.567, 1.36]) box(p, 0.586, y, 2.013, 1.667, 0.082, 0.064, shade)
+  }
+  if (variant === 0 || variant === 3) {
+    for (let x of [-2.868, -0.91])
+      for (let z of [0.591, 0.935]) box(p, x, 0.803, z, 0.094, 0.587, 0.092, wood)
+    box(p, -1.89, 1.122, 0.76, 2.268, 0.132, 0.577, wood, 0.025)
+    box(p, -1.89, 1.387, 0.505, 2.268, 0.574, 0.096, '#986a49', 0.026)
+  }
   const rise = 0.267,
     ang = Math.atan(rise),
     z0 = -1.944
@@ -169,9 +234,11 @@ function cottage(parent, idx, col, side, tiles, porch, r) {
     const g = group(p, 0, h + 0.68, z0 + d * 1.779)
     g.rotation.x = d * ang
     box(g, 0, 0, 0, 7.895, 0.122, 3.737, '#804932', 0.016)
-    plane(g, 0, 0.063, 0, 7.88, 3.717, surface(tiles, 0.11)).rotation.x = -Math.PI / 2
-    for (let j = 0; j < 9; j++) box(g, 0, 0.068, (j - 4) * 0.407, 7.878, 0.052, 0.049, '#a55136', 0.007)
-    for (let j = -4; j <= 4; j++) box(g, j * 0.885, -0.113, 0, 0.134, 0.153, 3.727, '#784938', 0.007)
+    plane(g, 0, 0.063, 0, 7.88, 3.717, pbr(tiles, 'tile')).rotation.x = -Math.PI / 2
+    for (let j = 0; j < 9; j++)
+      box(g, 0, 0.068, (j - 4) * 0.407, 7.878, 0.052, 0.049, '#a55136', 0.007)
+    for (let j = -4; j <= 4; j++)
+      box(g, j * 0.885, -0.113, 0, 0.134, 0.153, 3.727, '#784938', 0.007)
     box(g, 0, -0.053, d * 1.844, 7.891, 0.201, 0.087, '#88442a', 0.019)
   }
   box(p, 0, h + 1.197, z0, 7.92, 0.173, 0.273, '#ac5432', 0.058)
@@ -251,7 +318,11 @@ function green(w, r) {
     for (let j = 0; j < 8; j++) {
       let yaw = j * 2.4,
         d = j === 0 ? 0.2 : (1.032 + r() * 0.926) * scale
-      let v = V(top.x + Math.cos(yaw) * d, top.y + (1.252 + r() * 1.7) * scale, z + Math.sin(yaw) * d)
+      let v = V(
+        top.x + Math.cos(yaw) * d,
+        top.y + (1.252 + r() * 1.7) * scale,
+        z + Math.sin(yaw) * d,
+      )
       let base = top.clone()
       base.y -= (0.4 + r() * 1.123) * scale
       rod(w, base, v, 0.087 * scale, '#805d46')
@@ -262,7 +333,10 @@ function green(w, r) {
           y = 1 - (2 * i) / 292,
           k = Math.sqrt(1 - y * y) * len * (0.675 + r() * 0.19)
         let o = v.clone().add(V(Math.sin(u) * k, y * len * 0.83, Math.cos(u) * k))
-        let id = Math.max(0, Math.min(5, Math.floor(1.54 + 1.6 * y + (r() - 0.48) * 3.3 + Math.sin(u))))
+        let id = Math.max(
+          0,
+          Math.min(5, Math.floor(1.54 + 1.6 * y + (r() - 0.48) * 3.3 + Math.sin(u))),
+        )
         leaf(o, u + r() - 0.5, (0.328 + r() * 0.421) * scale, r() * 0.82 - 0.43 * y, id)
       }
       for (let i = 0; i < 4; i++) {
@@ -277,11 +351,18 @@ function green(w, r) {
     }
   }
   tree(-3.673, -6.56, 1.035)
+  tree(3.68, 6.06, 1.05)
   tree(3.838, -14.23, 0.989)
-  tree(-5.15, -19.49, 1.106)
+  tree(-3.65, 10.32, 0.91)
   for (let i = 0; i < 73; i++) {
     const x = (i % 2 ? 1 : -1) * (1.6 + r() * 1.447)
-    leaf(V(x, 0.004, -12 + r() * 16), r() * 6.28, 0.102 + r() * 0.196, 0, 6 + Math.floor(3.99 * r()))
+    leaf(
+      V(x, 0.004, -12 + r() * 16),
+      r() * 6.28,
+      0.102 + r() * 0.196,
+      0,
+      6 + Math.floor(3.99 * r()),
+    )
   }
   for (let a of [-1, 1])
     for (let z of [-17.75, -10.63, -3.29, 4.71]) {
@@ -315,10 +396,11 @@ function lights(w, night) {
     rod(w, V(x, 5.66, z), V(2.319, 6.064, z), 0.041, '#79756b')
     oval(w, 2.234, 6.056, z, 0.321, 0.068, 0.153, '#676465')
     oval(w, 2.215, 6.022, z, 0.271, 0.063, 0.122, surface('#fff5cd', 0.15, night ? 0.67 : 0.12))
+    w.children.at(-1).userData.lantern = true
     for (let offset of [-0.36, 0, 0.36]) {
       cylinder(w, x + offset, 6.829, z, 0.034, 0.038, 0.181, '#392f35')
       let a = V(x + offset, 6.88, z)
-      for (let i = 1; i <= 9; i++) {
+      for (let i = 1; i <= 9 && z > -19; i++) {
         let t = i / 9,
           b = V(a.x, 6.88 - 1.445 * t * (1 - t), z - t * 9.32)
         rod(w, a, b, 0.012, '#3e3843')
@@ -327,8 +409,8 @@ function lights(w, night) {
     }
   }
 }
-export function alley(w, mode) {
-  const r = seeded(20262),
+export function alley(w, mode, options = {}) {
+  const r = seeded(options.seed),
     night = mode === 'malam'
   const g = group(w)
   g.scale.x = 1.46
@@ -362,37 +444,27 @@ export function alley(w, mode) {
         c.restore()
       }
   })
-  ground(g, r)
+  w.userData.water = (options.reflections ?? (mode === 'hujan' ? 0.65 : 0)) > 0
+  ground(g, r, w.userData.water)
   const wall = ['#efd5a3', '#f1dfcd', '#efcfac', '#d0d7bb', '#f1d5c8', '#ebdfbd']
   for (let side of [-1, 1])
-    for (let i = 0; i < 5; i++) {
-      let p = cottage(g, i, wall[(i + (side === 1 ? 1 : 3)) % 6], true, tile, porch, r)
+    for (let i = 0; i < 4; i++) {
+      let p = cottage(
+        g,
+        i,
+        wall[(i + (side === 1 ? 1 : 3)) % 6],
+        true,
+        tile,
+        porch,
+        r,
+        night,
+        (i + (side === 1 ? 0 : 1)) % 4,
+      )
       p.position.set(side * 5.92, 0, 5.785 - 8.038 * i)
       p.rotation.y = (-side * Math.PI) / 2
     }
-  for (let x of [-8.07, 0, 8.07]) {
-    let p = cottage(g, 0, wall[1], false, tile, porch, r)
-    p.position.set(x, 0, -25.21)
-  }
   green(g, r)
   lights(g, night)
   batch(g)
-  if (mode !== 'malam') {
-    let sky = new T.Mesh(
-      new T.SphereGeometry(45, 32, 18),
-      new T.ShaderMaterial({
-        vertexShader:
-          'varying float h;void main(){h=normalize(position).y; gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);}',
-        fragmentShader:
-          'varying float h; void main(){vec3 l=vec3(.987,.936,.801);vec3 u=vec3(.536,.754,.909);gl_FragColor=vec4(mix(l,u,smoothstep(-.075,.565,h)),1.);}',
-        side: T.BackSide,
-        depthWrite: false,
-      }),
-    )
-    sky.layers.set(1)
-    sky.renderOrder = -5
-    sky.frustumCulled = false
-    sky.geometry.userData.local = true
-    w.add(sky)
-  }
+  district(w, mode, options)
 }

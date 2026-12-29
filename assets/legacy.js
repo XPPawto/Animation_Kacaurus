@@ -397,9 +397,23 @@ function head(p, c) {
     panel
   if (hood) {
     const rain = c.style === 'rain'
-    box(h, 0, 0, -0.042, 1.17, 1.25, 1.06, hood, 0.33, 3)
-    const skirt = cylinder(h, 0, -0.54, -0.035, 0.57, rain ? 0.665 : 0.83, 0.61, hood, 20)
-    skirt.scale.z = 0.77
+    loft(
+      h,
+      [
+        [-0.849, rain ? 0.676 : 0.843, 0.61, 0.249, -0.048],
+        [-0.813, rain ? 0.679 : 0.838, 0.616, 0.237, -0.043],
+        [-0.732, rain ? 0.655 : 0.785, 0.577, 0.222, -0.032],
+        [-0.554, 0.629, 0.548, 0.197, -0.036],
+        [-0.301, 0.597, 0.54, 0.192, -0.035],
+        [0.21, 0.591, 0.536, 0.18, -0.035],
+        [0.429, 0.55, 0.506, 0.178, -0.025],
+        [0.536, 0.475, 0.433, 0.169, -0.015],
+        [0.603, 0.368, 0.343, 0.119, -0.016],
+        [0.635, 0.205, 0.209, 0.091, -0.014],
+      ],
+      hood,
+    )
+    ring(h, 0, -0.015, 0.49, 0.426, 0.017, hood).scale.y = 0.96
     oval(h, 0, -0.015, 0.466, 0.424, 0.402, 0.1, skin, 36)
     panel = facePanel(h, c, 0.568, 0.843, -0.023)
     if (c.old)
@@ -527,7 +541,8 @@ function trunk(p, c) {
     for (let a of [-1, 1])
       box(p, a * 0.14, 2.03, 0.298, 0.27, 0.15, 0.084, cloth, 0.025).rotation.z = 0.42 * a
     box(p, 0, 1.527, 0.412, 0.019, 0.866, 0.023, '#586178')
-    for (let i = 0; i < 4; i++) oval(p, 0.02, 1.854 - 0.19 * i, 0.425, 0.018, 0.018, 0.013, '#bbc6c8')
+    for (let i = 0; i < 4; i++)
+      oval(p, 0.02, 1.854 - 0.19 * i, 0.425, 0.018, 0.018, 0.013, '#bbc6c8')
     box(p, 0.254, 1.746, 0.375, 0.222, 0.21, 0.049, cloth, 0.03)
     box(p, 0.255, 1.851, 0.398, 0.159, 0.05, 0.02, milk)
   } else if (c.style === 'rain') {
@@ -581,56 +596,60 @@ function bend(a, b, pole, length) {
     .lerp(b, 0.5)
     .addScaledVector(v, Math.sqrt(Math.max(0, length ** 2 - (len * len) / 4) + 0.00081))
 }
-export function puppet(parent, s) {
+export function puppet(parent, s, parts) {
   let cfg = { ...presets[s.type || 'jaket'], ...s }
   if (!cfg.style) throw Error('Unknown type ' + s.type)
   let p = group(parent),
     torso = group(p),
     body = group(torso, 0, -1.12, 0),
-    { h, panel } = head(body, cfg)
+    { h, panel, fx } =
+      parts && cfg.style === 'hoodie' && !cfg.driver ? parts.head(body, cfg) : head(body, cfg)
   trunk(body, cfg)
   if (!cfg.driver) mark(p, 0, 0.02, 2.01, 1.48, 0.49)
   let hands = [],
     legs = []
   for (let a of [-1, 1]) {
-    let short = ['tee', 'shirt'].includes(cfg.style),
-      sleeve = short ? cfg.skin : cfg.top
-    let A = joint(body, 0.162, sleeve),
-      B = joint(body, 0.16, sleeve)
-    let cuff = group(body)
-    cylinder(cuff, 0, 0, 0, 0.192, 0.183, 1, cfg.top, 16)
-    cylinder(cuff, 0, 0.472, 0, 0.186, 0.187, 0.046, surface(cfg.top, 0.3, 0, 0.298), 16)
-    const socket = oval(body, 0, 0, 0, 0.173, 0.175, 0.174, cfg.top),
-      elbow = oval(body, 0, 0, 0, 0.161, 0.162, 0.161, sleeve)
-    let fist = group(body)
-    box(fist, 0, 0, 0, 0.338, 0.393, 0.333, cfg.skin, 0.112, 1)
-    box(fist, -0.115 * a, 0.018, 0.067, 0.159, 0.265, 0.239, cfg.skin, 0.074, 1)
-    box(
-      fist,
-      -0.087 * a,
-      -0.006,
-      0.157,
-      0.013,
-      0.242,
-      0.012,
-      surface('#885038', 0.15, 0, 0.52),
-      0.005,
-    ).rotation.z = 0.062 * a
-    hands.push((end, open) => {
-      let shoulder = V(a * 0.473, 1.925, 0),
-        el = bend(shoulder, end, V(a * (open ? 1.61 : 1.41), -1.23, -0.545), 0.473)
-      socket.position.copy(shoulder)
-      elbow.position.copy(el)
-      A(shoulder, el)
-      B(el, end.clone().lerp(el, 0.24))
-      let axis = el.clone().sub(shoulder)
-      cuff.position.copy(shoulder).lerp(el, 0.392)
-      cuff.scale.y = axis.length() * 0.702
-      cuff.quaternion.setFromUnitVectors(V(0, 1, 0), axis.normalize())
-      fist.position.copy(end)
-      fist.rotation.z = a * (open ? 0.65 : 0.315)
-      fist.rotation.x = (end.y - 1.58) * 0.801
-    })
+    if (parts) hands.push(parts.arm(body, cfg, a))
+    else {
+      let short = ['tee', 'shirt'].includes(cfg.style),
+        sleeve = short ? cfg.skin : cfg.top
+      let A = joint(body, 0.162, sleeve),
+        B = joint(body, 0.16, sleeve)
+      let cuff = group(body)
+      cylinder(cuff, 0, 0, 0, 0.192, 0.183, 1, cfg.top, 16)
+      cylinder(cuff, 0, 0.472, 0, 0.186, 0.187, 0.046, surface(cfg.top, 0.3, 0, 0.298), 16)
+      const socket = oval(body, 0, 0, 0, 0.173, 0.175, 0.174, cfg.top),
+        elbow = oval(body, 0, 0, 0, 0.161, 0.162, 0.161, sleeve)
+      let fist = group(body)
+      box(fist, 0, 0, 0, 0.338, 0.393, 0.333, cfg.skin, 0.112, 1)
+      box(fist, -0.115 * a, 0.018, 0.067, 0.159, 0.265, 0.239, cfg.skin, 0.074, 1)
+      box(
+        fist,
+        -0.087 * a,
+        -0.006,
+        0.157,
+        0.013,
+        0.242,
+        0.012,
+        surface('#885038', 0.15, 0, 0.52),
+        0.005,
+      ).rotation.z = 0.062 * a
+      hands.push((end, open) => {
+        let shoulder = V(a * 0.473, 1.925, 0),
+          el = bend(shoulder, end, V(a * (open ? 1.61 : 1.41), -1.23, -0.545), 0.473)
+        socket.position.copy(shoulder)
+        elbow.position.copy(el)
+        A(shoulder, el)
+        B(el, end.clone().lerp(el, 0.24))
+        let axis = el.clone().sub(shoulder)
+        cuff.position.copy(shoulder).lerp(el, 0.392)
+        cuff.scale.y = axis.length() * 0.702
+        cuff.quaternion.setFromUnitVectors(V(0, 1, 0), axis.normalize())
+        fist.position.copy(end)
+        fist.rotation.z = a * (open ? 0.65 : 0.315)
+        fist.rotation.x = (end.y - 1.58) * 0.801
+      })
+    }
     let hip = joint(p, 0.18, cfg.bottom),
       shin = joint(p, 0.144, cfg.style === 'shirt' ? cfg.bottom : cfg.skin),
       shoe = group(p)
@@ -705,6 +724,7 @@ export function puppet(parent, s) {
       tilt * rad - (gait?.roll || 0) * 0.6,
     )
     let blink = v.blink ?? (time + (cfg.seed || 0) + 0.68) % 3.58 < 0.125
+    fx?.(v, time)
     panel(mood, mouth, blink, gaze, v.lid || 0, v.mouthSize || 1, v.brow || 0)
     const carry = v.carry || [0, 1.586, 0.67]
     payload.position.set(...carry)

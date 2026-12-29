@@ -8,6 +8,7 @@
 <p align="center">
   <a href="#pasang-skill">Pasang skill</a> ·
   <a href="#adegan-pertama">Coba demo</a> ·
+  <a href="#jelajahi-kota">Jelajahi kota</a> ·
   <a href="#contoh-prompt">Contoh prompt</a> ·
   <a href="references/mesin.md">Panduan mesin</a>
 </p>
@@ -40,6 +41,24 @@ npm run demo
 Pratinjau ini menampilkan seluruh **132 frame pada 30 fps**. Buka [WebP](references/sapa.webp) atau [GIF](references/sapa.gif) untuk melihatnya secara terpisah.
 
 <br clear="right">
+
+## Jelajahi kota
+
+![Gang menuju simpang, pandangan atas atap genteng, dua tokoh di jalan basah pada malam dan siang mendung, percakapan, deretan ruko, teras dan warung](references/kota.jpg)
+
+Coba ikuti jalan dari teras nomor 13 ke warung di ujung gang. Di seberang persimpangan ada deretan ruko dan menara jam. Ketika kamera naik, atap rumah, tangki air, pohon dan gedung di kejauhan tetap berada di tempat yang sama.
+
+Jalankan `npm run kota` untuk merender delapan sudut dari [contoh kota](examples/kota.json) ke `out/kota/`. Semua sudut memakai denah yang sama. Ubah `seed` di tingkat adegan untuk menyusun kawasan lain. Adegan lama yang memakai `gang` juga mendapatkan lingkungan ini.
+
+| Yang ingin dilihat | Tempat mencobanya |
+| --- | --- |
+| Bangunan, pohon, jendela dan genteng yang berulang | [Instancing per blok](assets/kota.js) mengelompokkan komponen berdasarkan bentuk dan bahan. Bandingkan sudut 1 dan 2. |
+| Cahaya di jalan basah | Di sudut 3 dan 4, ubah `grade.reflections` menjadi `0` lalu `1`. Kamera cermin mengikuti pemain dan gerakan kamera utama. |
+| Lampu saat malam | Atur `grade.bloom` untuk pijar dan `grade.volume` untuk berkas cahaya. Lihat [efek kamera](assets/optics.js). |
+| Tekstur permukaan | [Material PBR prosedural](assets/materials.js) memberi variasi warna, kekasaran, dan normal pada plester, genteng, logam dan jalan sambil mempertahankan warna kartun. |
+| Ekspresi dan siluet | Ubah `cut` menjadi `wave`, `crop` atau `swept` pada karakter berjaket. Cek bentuk rahang, sorot mata dan kepalan saat kamera mendekat. |
+
+Lihat [pengaturan kota dan cahaya](references/mesin.md#kota-dan-cahaya) untuk pilihan kamera, batas efek dan cara meringankan render.
 
 ## Pasang skill
 
@@ -131,7 +150,7 @@ Satu berkas JSON memuat pemain, kamera, gerakan, properti, dan dialog. Mulailah 
 | Menjaga identitas tokoh | Definisikan `cast` sekali. Gunakan `id` yang sama di setiap `shots[].actors`. |
 | Mengubah pakaian | Pilih `kaus`, `jaket`, `bapak`, `kerudung`, `nenek`, atau `hujan`. Atur warna dan aksesori per tokoh. |
 | Membuat tokoh berjalan | `"walk": [0, 1.46, 4, 0.4]` menghasilkan empat langkah selama 1,46 detik. |
-| Mengatur suasana | Pasangkan set `rumah`, `gang`, atau `polos` dengan cahaya `rumah`, `lampu`, `redup`, `siang`, `malam`, atau `hujan`. |
+| Mengatur suasana | Pasangkan set `rumah`, `gang`, `kota`, atau `polos` dengan cahaya `rumah`, `lampu`, `redup`, `siang`, `malam`, atau `hujan`. |
 | Mengatur dialog | Isi `caps` dengan waktu mulai, akhir, dan teks. Tambahkan `who` untuk warna, nama, dan gerak mulut. |
 
 ### Periksa satu pergantian kamera

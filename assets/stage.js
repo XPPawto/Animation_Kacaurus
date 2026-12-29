@@ -20,7 +20,12 @@ function key(v, t) {
       }
       let p = smooth(clamp((t - s) / (k.t - s)))
       if (typeof a === 'number') a = mix(a, b, p)
-      if (Array.isArray(a) && a.every(Number.isFinite) && Array.isArray(b) && b.every(Number.isFinite))
+      if (
+        Array.isArray(a) &&
+        a.every(Number.isFinite) &&
+        Array.isArray(b) &&
+        b.every(Number.isFinite)
+      )
         a = a.map((u, i) => mix(u, b[i], p))
       break
     }
@@ -114,8 +119,16 @@ export function setup(data, W, H) {
       t = sec - spans[i][0]
     if (i !== last) {
       scene?.dispose()
-      scene = studio(W, H, mode, { ...data.grade, ...s.grade })
-      stage(scene.world, s.set || data.set || 'rumah', mode)
+      const set = s.set || data.set || 'rumah'
+      const options = {
+        ...data.grade,
+        ...s.grade,
+        street: set === 'gang' || set === 'kota',
+        seed: s.seed ?? data.seed ?? 20262,
+        parked: s.parked ?? data.parked,
+      }
+      scene = studio(W, H, mode, options)
+      stage(scene.world, set, mode, options)
       actors = Object.create(null)
       objects = []
       for (let a of s.actors || []) {
@@ -129,7 +142,8 @@ export function setup(data, W, H) {
       last = i
     }
     const cap = lines.find((q) => sec >= q.s && sec < q.e)
-    if (cap?.who && !actors[cap.who] && !data.cast?.[cap.who]) throw Error('Unknown speaker ' + cap.who)
+    if (cap?.who && !actors[cap.who] && !data.cast?.[cap.who])
+      throw Error('Unknown speaker ' + cap.who)
 
     for (let [id, o] of Object.entries(actors)) {
       const a = key(
@@ -171,7 +185,9 @@ export function setup(data, W, H) {
         }
         a.mouth =
           cap.phonemes?.findLast((k) => k[0] <= u)?.[1] ??
-          (u < 0.045 || sec > cap.e - 0.08 ? '' : ['a', 'i', '', 'o', 'i', ''][Math.floor(u * 11) % 6])
+          (u < 0.045 || sec > cap.e - 0.08
+            ? ''
+            : ['a', 'i', '', 'o', 'i', ''][Math.floor(u * 11) % 6])
       }
       let u = (sec + (a.seed || 0) + 0.68) % 3.58
       if (a.blink == null) {
@@ -198,6 +214,7 @@ export function setup(data, W, H) {
   }
   return {
     spans,
+    cityStats: () => scene?.world.userData.city,
     duration: d,
     grab: (sec, png) => {
       const s = spans.find(([a, b]) => sec >= a && sec < b)
@@ -208,7 +225,10 @@ export function setup(data, W, H) {
         const at =
           ns === 1
             ? sec
-            : Math.max(s[0] + 1e-6, Math.min(s[1] - 1e-6, sec + (0.286 / 30) * (n / (ns - 1) - 0.5)))
+            : Math.max(
+                s[0] + 1e-6,
+                Math.min(s[1] - 1e-6, sec + (0.286 / 30) * (n / (ns - 1) - 0.5)),
+              )
         paint(at, 1 / (n + 1))
       }
       if ((shot.light || data.light) === 'hujan' && shot.rain !== false) drizzle(ctx, W, H, sec)

@@ -1,0 +1,185 @@
+{
+  "cast": {
+    "Rio": {
+      "type": "jaket"
+    },
+    "Ida": {
+      "type": "kaus"
+    }
+  },
+  "shots": [
+    {
+      "duration": 1,
+      "set": "kota",
+      "light": "siang",
+      "camera": {
+        "from": [1.29, 3.85, 1.31],
+        "to": [-0.528, 3.01, -23.94],
+        "fov": 61
+      },
+      "actors": [],
+      "grade": {
+        "dof": 0.09
+      },
+      "rain": false
+    },
+    {
+      "duration": 1,
+      "set": "kota",
+      "light": "siang",
+      "camera": {
+        "from": [-11.9, 18.6, 12.68],
+        "to": [2.5, 4, -20.6],
+        "fov": 63
+      },
+      "actors": [],
+      "grade": {
+        "dof": 0.09
+      },
+      "rain": false
+    },
+    {
+      "duration": 1,
+      "set": "kota",
+      "light": "malam",
+      "camera": {
+        "from": [0.504, 3.19, 9.46],
+        "to": [-0.36, 2.96, -2],
+        "fov": 57
+      },
+      "actors": [
+        {
+          "id": "Rio",
+          "x": -0.81,
+          "yaw": 22,
+          "look": 12,
+          "action": "rapat",
+          "mood": "senyum"
+        },
+        {
+          "id": "Ida",
+          "x": 0.89,
+          "z": -0.25,
+          "yaw": -23,
+          "look": -11,
+          "mood": "ragu"
+        }
+      ],
+      "grade": {
+        "dof": 0.09,
+        "reflections": 0.87
+      },
+      "rain": false
+    },
+    {
+      "duration": 1,
+      "set": "kota",
+      "light": "hujan",
+      "camera": {
+        "from": [1.01, 1.174, 7.73],
+        "to": [-0.27, 0.656, -2],
+        "fov": 56
+      },
+      "actors": [
+        {
+          "id": "Rio",
+          "x": -0.81,
+          "yaw": 22,
+          "look": 12,
+          "action": "rapat",
+          "mood": "senyum"
+        },
+        {
+          "id": "Ida",
+          "x": 0.89,
+          "z": -0.25,
+          "yaw": -23,
+          "look": -11,
+          "mood": "ragu"
+        }
+      ],
+      "grade": {
+        "dof": 0.09
+      },
+      "rain": false
+    },
+    {
+      "duration": 1,
+      "set": "kota",
+      "light": "siang",
+      "camera": {
+        "from": [2.67, 2.48, 7.41],
+        "to": [0.12, 1.85, 0],
+        "fov": 46
+      },
+      "actors": [
+        {
+          "id": "Rio",
+          "x": -0.81,
+          "yaw": 22,
+          "look": 25,
+          "action": "rapat",
+          "mood": "senyum"
+        },
+        {
+          "id": "Ida",
+          "x": 0.89,
+          "z": -0.25,
+          "yaw": -23,
+          "look": -11,
+          "mood": "ragu"
+        }
+      ],
+      "grade": {
+        "dof": 0.68
+      },
+      "rain": false
+    },
+    {
+      "duration": 1,
+      "set": "kota",
+      "light": "malam",
+      "camera": {
+        "from": [-0.912, 2.74, 6.29],
+        "to": [1.91, 2.56, 17.4],
+        "fov": 61
+      },
+      "actors": [],
+      "grade": {
+        "dof": 0.09
+      },
+      "rain": false
+    },
+    {
+      "duration": 1,
+      "set": "kota",
+      "light": "siang",
+      "camera": {
+        "from": [-0.2, 2.43, 2.32],
+        "to": [-7.63, 2.21, -3.3],
+        "fov": 57
+      },
+      "actors": [],
+      "grade": {
+        "dof": 0.09
+      },
+      "rain": false
+    },
+    {
+      "duration": 1,
+      "set": "kota",
+      "light": "siang",
+      "camera": {
+        "from": [3.4, 1.61, -14.02],
+        "to": [-6.258, 1.962, -17.7],
+        "fov": 54
+      },
+      "actors": [],
+      "grade": {
+        "dof": 0.09
+      },
+      "rain": false
+    }
+  ],
+  "seed": 20262
+}

@@ -158,7 +158,11 @@ function home(w, mode) {
     c.textAlign = 'center'
     c.font = 'bold 36px Impact'
     for (let i = 1; i <= 12; i++)
-      c.fillText(i, 192 + Math.sin((Math.PI * i) / 6) * 152, 205 - Math.cos((Math.PI * i) / 6) * 152)
+      c.fillText(
+        i,
+        192 + Math.sin((Math.PI * i) / 6) * 152,
+        205 - Math.cos((Math.PI * i) / 6) * 152,
+      )
     c.translate(192, 192)
     c.rotate(0.3)
     c.fillRect(-5, -119, 10, 120)
@@ -174,9 +178,9 @@ function home(w, mode) {
   cylinder(w, 0, 4.807, -1, 0.219, 0.41, 0.192, '#42756b')
   oval(w, 0, 4.684, -1, 0.124, 0.142, 0.124, surface('#fff2b9', 0, 0.7))
 }
-export function stage(w, set, mode) {
+export function stage(w, set, mode, options) {
   if (set === 'rumah') home(w, mode)
-  else if (set === 'gang') alley(w, mode)
+  else if (set === 'gang' || set === 'kota') alley(w, mode, options)
   else if (set === 'polos') plane(w, 0, 0, 0, 24, 24, '#e2c9ac').rotation.x = -1.571
   else throw Error('Unknown set ' + set)
 }

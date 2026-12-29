@@ -116,9 +116,9 @@ function facePanel(p, cfg, z, size, cy) {
       low = mood === 'datar' || angry
     for (let a of [-1, 1]) {
       ctx.save()
-      ctx.translate(256 + 94 * a, 223)
+      ctx.translate(256 + 96 * a, 225)
       ctx.scale(a, 1)
-      const dx = gaze * a * 8
+      const dx = gaze * a * 12
       let blush = ctx.createRadialGradient(38, 73, 21, 38, 73, 66)
       blush.addColorStop(0, '#ff734cb2')
       blush.addColorStop(1, '#ff585300')
@@ -143,12 +143,16 @@ function facePanel(p, cfg, z, size, cy) {
           ctx.rect(-44, -28, 88, 86)
           ctx.clip()
         }
-        dot(0, 0, alarm ? 35 : 33, alarm ? 55 : 49, ink)
+        dot(0, 0, alarm ? 38 : 32, alarm ? 52 : 48, ink)
         dot(0, 21, 19, 17, '#70404050')
-        dot(11 * a, -19, 11.7, 14, '#fffdfd')
+        dot(10 * a, -16, 10.6, 12, '#fffdfd')
         dot(-10 * a, 16, 4.7, 5.65, '#ffffff')
         ctx.restore()
-        if (low || (doubt && a < 0) || (cfg.mustache && !alarm && mood !== 'diam' && mood !== 'senyum'))
+        if (
+          low ||
+          (doubt && a < 0) ||
+          (cfg.mustache && !alarm && mood !== 'diam' && mood !== 'senyum')
+        )
           line(-40, -28, 0, -34, 40, -28, 7)
       }
       if (cfg.old) {
@@ -247,7 +251,8 @@ function solid(p, rows, k, caps = true, rev = false) {
       if (j) idx.push(a - n, b - n, a, a, b - n, b)
     }
   if (caps)
-    for (let a = 1, b = n * (rows.length - 1); a < n - 1; a++) idx.push(0, a + 1, a, b, b + a, b + a + 1)
+    for (let a = 1, b = n * (rows.length - 1); a < n - 1; a++)
+      idx.push(0, a + 1, a, b, b + a, b + a + 1)
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
   g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
@@ -368,7 +373,7 @@ function profileHair(h, c) {
   g.userData.local = true
   const m = surface(c.hair, 0.028, 0, 0.894),
     q = mesh(h, g, m)
-  const style = c.cut
+  const style = c.cut ?? (c.style === 'hoodie' ? 'wave' : 'flat')
   if (style === 'crop' || style === 'cap' || style === 'band') {
     q.scale.y = style === 'cap' ? 0.63 : 0.738
     q.scale.z = style === 'cap' ? 0.79 : 0.91
@@ -422,7 +427,8 @@ function profileHair(h, c) {
       0.444,
     )
     for (let i of [-1, 1])
-      box(h, 0.477, 0.258 + i * 0.088, -0.517, 0.434, 0.096, 0.119, c.trim, 0.025).rotation.z = i * 0.369
+      box(h, 0.477, 0.258 + i * 0.088, -0.517, 0.434, 0.096, 0.119, c.trim, 0.025).rotation.z =
+        i * 0.369
   }
   if (style === 'high') {
     q.scale.y = 1.108
@@ -433,22 +439,43 @@ function profileHair(h, c) {
   if (style === 'round') {
     q.scale.y = 0.878
     for (let i = 0; i < 10; i++)
-      oval(h, 0.382 * Math.sin(0.628 * i), 0.476, 0.415 * Math.cos(0.628 * i), 0.221, 0.238, 0.204, m, 9)
+      oval(
+        h,
+        0.382 * Math.sin(0.628 * i),
+        0.476,
+        0.415 * Math.cos(0.628 * i),
+        0.221,
+        0.238,
+        0.204,
+        m,
+        9,
+      )
     oval(h, 0, 0.59, 0, 0.415, 0.203, 0.458, m)
   }
 }
 function head(p, c) {
   const h = group(p, 0, c.mustache ? 2.68 : 2.706, 0),
     adult = !!c.mustache
-  h.scale.set(adult ? 1.091 : 0.958, adult ? 0.992 : 1.022, adult ? 0.996 : 0.948)
-  let skin = surface(c.skin, 1.08, 0, 0.08).clone()
+  const jacket = c.style === 'hoodie'
+  h.scale.set(
+    adult ? 1.13 : jacket ? 1.133 : 1.048,
+    adult ? 1.017 : jacket ? 1.072 : 1.045,
+    adult ? 1.027 : jacket ? 1.074 : 1.006,
+  )
+  // Keep each actor's animated complexion private. The render targets stay shared.
+  const faceMat = surface(c.skin, 1.08, 0, 0.08)
+  const skin = new T.ShaderMaterial({
+    vertexShader: faceMat.vertexShader,
+    fragmentShader: faceMat.fragmentShader,
+    uniforms: { ...faceMat.uniforms, base: { value: faceMat.uniforms.base.value.clone() } },
+  })
   // Profiles follow the brow, the cheekbone, a cut bevel around the chin and the base of the jaw.
   const levels = [
-    [-0.54, 0.224, 0.195, 0.178, 0.056],
+    [-0.532, 0.236, 0.195, 0.178, 0.056],
     [-0.522, 0.302, 0.273, 0.212, 0.049],
-    [-0.483, 0.352, 0.329, 0.239, 0.033],
+    [-0.478, 0.36, 0.329, 0.239, 0.033],
     [-0.452, 0.383, 0.364, 0.247, 0.022],
-    [-0.394, 0.408, 0.404, 0.267, 0.015],
+    [-0.394, 0.42, 0.404, 0.267, 0.015],
     [-0.323, 0.433, 0.424, 0.274, 0.006],
     [-0.232, 0.448, 0.43, 0.282, 0],
     [-0.096, 0.452, 0.43, 0.279, 0],
@@ -552,7 +579,7 @@ function head(p, c) {
     const mat = surface('#38323b', 0.05, 0, 0.789)
     let g = group(h, 0, -0.085, 0.506)
     for (let a of both) {
-      ring(g, a * 0.136, 0, 0, 0.12, 0.0163, mat).scale.y = 1.081
+      ring(g, a * 0.145, 0, 0, 0.128, 0.0175, mat).scale.y = 1.081
       seam(
         g,
         [
@@ -570,7 +597,7 @@ function head(p, c) {
     rod(g, V(-0.022, 0.006, 0), V(0.022, 0.006, 0), 0.014, mat)
   }
   // Decals follow the existing vertex normals. UVs are in local eye space.
-  const panel = facePanel(h, c, 0.432, 0.777, -0.079)
+  const panel = facePanel(h, c, 0.434, 0.78, -0.068)
   let sweat = group(h)
   for (let [a, x, y, z] of [
     [1, 0.33, 0.061, 0.371],
@@ -587,7 +614,9 @@ function head(p, c) {
     fx: (v, t) => {
       sweat.visible = !!v.sweat
       sweat.position.y = -0.045 * (1 + Math.sin(t * 7.3))
-      skin.uniforms.base.value.copy(orig).lerp(new T.Color('#efcd99').convertLinearToSRGB(), v.pale || 0)
+      skin.uniforms.base.value
+        .copy(orig)
+        .lerp(new T.Color('#efcd99').convertLinearToSRGB(), v.pale || 0)
     },
   }
 }
@@ -985,6 +1014,7 @@ function link(p, R, k, e = 0.96, n = 12) {
   }
 }
 function arm(body, c, a) {
+  const long = !['tee', 'shirt'].includes(c.style)
   const adult = c.mustache,
     edge = adult ? '#995934' : '#81502f',
     line = tint(c.top, 0.694)
@@ -1039,7 +1069,7 @@ function arm(body, c, a) {
   let bare = solid(
     body,
     ez.map((_, i) => circle(i * 0.01, 0.123, 0.125, 0, 0.94, n, 0.5)),
-    surface(c.skin, 1.21),
+    surface(long ? c.sleeves || c.top : c.skin, 1.09),
   )
   bare.frustumCulled = false
   const pos = bare.geometry.attributes.position
@@ -1048,7 +1078,8 @@ function arm(body, c, a) {
     fist.scale.setScalar(1.165)
     sleeve.scale.x = sleeve.scale.z = 1.167
   } else {
-    fist.scale.setScalar(1.055)
+    fist.scale.setScalar(long ? 1.128 : 1.07)
+    if (long) sleeve.scale.x = sleeve.scale.z = 1.097
   }
   let shape = [
     [-0.17, 0.05, 0.045],
@@ -1070,7 +1101,7 @@ function arm(body, c, a) {
     0.0024,
   )
   return (end, open) => {
-    let shoulder = V(a * (adult ? 0.455 : 0.39), 1.946, 0),
+    let shoulder = V(a * (adult ? 0.455 : long ? 0.461 : 0.39), 1.946, 0),
       el = bend(shoulder, end, V(a * (open ? 1.71 : 1.26), -1.12, -0.653), adult ? 0.494 : 0.466)
     const U = el.clone().sub(shoulder),
       D = end.clone().sub(el)
@@ -1094,7 +1125,7 @@ function arm(body, c, a) {
     ]
     for (let j = 0; j < rows.length; j++) {
       let [u, v, r, f] = rows[j]
-      r *= adult ? 1.192 : 1.04
+      r *= adult ? 1.192 : long ? 1.194 : 1.04
       let loc = shoulder.clone().addScaledVector(U, u).addScaledVector(D, v)
       const Z = X.clone().cross(Y.clone().lerp(W, f).normalize())
       for (let i = 0; i < n; i++) {
@@ -1110,7 +1141,8 @@ function arm(body, c, a) {
     bare.geometry.computeVertexNormals()
     fist.position.copy(end)
     fist.rotation.order = 'YXZ'
-    fist.rotation.y = -a * (open ? 1.1 : 0.12 + 1.05 * Math.max(0, Math.min(1, (end.z - 0.23) * 2.25)))
+    fist.rotation.y =
+      -a * (open ? 1.1 : 0.12 + 1.05 * Math.max(0, Math.min(1, (end.z - 0.23) * 2.25)))
     fist.rotation.x = 0.09 + (end.y - 1.45) * 0.497
     fist.rotation.z = a * (open ? 0.263 : 0.074) + 0.23 * W.x
   }
@@ -1275,7 +1307,7 @@ function bend(a, b, pole, length) {
 }
 export function puppet(parent, s) {
   let cfg = { trim: '#f6e7cf', ...presets[s.type || 'jaket'], ...s }
-  if (!['tee', 'shirt'].includes(cfg.style)) return oldRig(parent, s)
+  if (!['tee', 'shirt'].includes(cfg.style)) return oldRig(parent, s, { head, arm })
   let base = group(parent),
     p = group(base),
     torso = group(p),

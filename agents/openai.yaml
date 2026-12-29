@@ -1,4 +1,4 @@
 interface:
   display_name: "Kacaurus"
-  short_description: "Animasi 3D kampung dengan karakter kotak membulat"
+  short_description: "Animasi 3D kota dan kampung dengan karakter ekspresif"
   default_prompt: "Pakai $kacaurus untuk mengubah naskah dan rekaman saya menjadi animasi 3D vertikal."

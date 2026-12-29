@@ -17,6 +17,14 @@ Jarak pusat mata kira-kira sepertiga lebar muka. Oval cokelat nyaris hitam, kila
 
 Tempatkan bahu, siku, kepalan, paha, lutut dan kedua telapak sebagai bagian terpisah. Beri kepalan siluet poligonal sedikit gepeng. Tangan bisa bertemu di perut, merapat pada paket, atau menunjuk dengan lengan, tanpa jari detail. Gerakkan mata lebih dulu, kepala menyusul, lalu badan bila betul-betul perlu. Titik awal penyutradaraan yang berguna ialah kedip 3–4 frame, perubahan pandangan 5–9 frame, angguk 8–15 frame dan langkah kecil 0,4–0,6 detik. Cocokkan ke aksi dan suara. Buat reaksi tokoh pendamping berselang.
 
+Untuk jaket, kaus dan kemeja, pilih siluet `cut` dari `flat`, `wave`, `swept`, `messy`, `crop`, `cap`, `band`, `high` atau `round`. Bandingkan satu pose depan dan satu pose tiga perempat. Pada jaket, kaus dan kemeja, uji `sweat` dan `pale` per tokoh. Amati perubahan pipi, kepalan dan lipatan siku ketika membawa benda.
+
+## Kedalaman kota
+
+Baca [galeri kota](kota.jpg) dari kiri ke kanan. Sudut 1–2 memperlihatkan persimpangan, atap genteng dan latar gedung. Sudut 3–4 menunjukkan perbedaan warna lampu malam dan langit setelah hujan. Sudut 5–6 menguji siluet dua pemain serta jarak dari warung ke menara. Sudut 7–8 mendekati nomor rumah, ubin teras, toples dan bangku. Jalankan `npm run kota` untuk membandingkan hasil saat mengubah set.
+
+Gunakan tepi atap dan kabel sebagai garis menuju titik hilang. Pilih satu penanda tiap blok agar penonton bisa mengikuti arah perjalanan. Sisakan bidang tenang di sekitar mata. Jaga tekstur plester, seng dan aspal tetap halus saat kamera mendekat. Periksa pantulan dengan kamera bergerak, terutama saat sepatu menyentuh jalan.
+
 ## Pencahayaan dan warna
 
 Interpretasi ulang manual dari video terkompresi. Nilai di sini adalah sasaran kerja, sedangkan parameter produksi asli tidak tersedia. Di look.js hitung material dalam RGB tampilan. Gunakan bidang terang, bidang teduh, transisi sempit dan satu aksen pantulan hangat, terutama di rambut samping, bahu, lipatan baju dan telapak. Kontur tipis mengikuti perubahan kedalaman. Hindari kontur komik tebal. Cahaya di tepi menyatu dengan latar. Terapkan bayangan kontak lokal dan kabut untuk kedalaman. Jaga kontras di mata, jangan memberi gloss ke seluruh kulit.
