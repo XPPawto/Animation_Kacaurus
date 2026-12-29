@@ -1,0 +1,297 @@
+{
+  "cast": {
+    "A": {
+      "type": "jaket",
+      "name": "ALDI",
+      "seed": 0
+    },
+    "B": {
+      "type": "kaus",
+      "name": "RENO",
+      "seed": 0.3
+    },
+    "C": {
+      "type": "bapak",
+      "name": "PAK BUDI",
+      "seed": 0.6
+    },
+    "D": {
+      "type": "kerudung",
+      "name": "NINA",
+      "seed": 0.8999999999999999
+    },
+    "E": {
+      "type": "hujan",
+      "name": "RENO",
+      "seed": 1.2
+    },
+    "F": {
+      "type": "nenek",
+      "name": "BU SITI",
+      "seed": 1.5
+    }
+  },
+  "shots": [
+    {
+      "duration": 1,
+      "set": "rumah",
+      "light": "rumah",
+      "camera": {
+        "from": [0.74, 2.95, 6.55],
+        "to": [0, 1.62, 0],
+        "fov": 43
+      },
+      "actors": [
+        {
+          "id": "A",
+          "action": "idle",
+          "look": -9,
+          "yaw": -10,
+          "nod": 16,
+          "mood": "ragu"
+        }
+      ],
+      "props": [
+        {
+          "kind": "ember",
+          "at": [-0.46, 0, 1.37]
+        }
+      ],
+      "caps": [
+        {
+          "s": 0,
+          "e": 0.93,
+          "text": "BARU SATU"
+        }
+      ]
+    },
+    {
+      "duration": 1,
+      "set": "gang",
+      "light": "malam",
+      "camera": {
+        "from": [-1.072, 2.765, 3.734],
+        "to": [0.08, 2.207, 0],
+        "fov": 43
+      },
+      "actors": [
+        {
+          "id": "A",
+          "yaw": 0,
+          "look": 6,
+          "tilt": -4,
+          "action": "rapat"
+        }
+      ],
+      "caps": [
+        {
+          "s": 0,
+          "e": 0.93,
+          "text": "BENTAR, BU",
+          "who": "A"
+        }
+      ]
+    },
+    {
+      "duration": 1,
+      "set": "gang",
+      "light": "siang",
+      "camera": {
+        "from": [0.775, 2.936, 7.355],
+        "to": [0, 1.75, 0],
+        "fov": 45
+      },
+      "actors": [
+        {
+          "id": "A",
+          "x": 0.848,
+          "z": -0.78,
+          "yaw": -27,
+          "look": 2,
+          "action": "rapat",
+          "mood": "datar"
+        },
+        {
+          "id": "B",
+          "x": -0.776,
+          "action": "idle",
+          "yaw": 23,
+          "look": 10,
+          "prop": "buku",
+          "nod": 12
+        }
+      ],
+      "caps": [
+        {
+          "s": 0,
+          "e": 0.93,
+          "text": "KOK SEPI?",
+          "who": "B"
+        }
+      ]
+    },
+    {
+      "duration": 1,
+      "set": "rumah",
+      "light": "lampu",
+      "camera": {
+        "from": [1.018, 2.62, 4.317],
+        "to": [0, 2.101, 0],
+        "fov": 43
+      },
+      "actors": [
+        {
+          "id": "C",
+          "yaw": 28,
+          "mood": "datar",
+          "action": "jelas"
+        }
+      ],
+      "caps": [
+        {
+          "s": 0,
+          "e": 0.93,
+          "text": "JAM DUA",
+          "who": "C"
+        }
+      ]
+    },
+    {
+      "duration": 1,
+      "set": "rumah",
+      "light": "rumah",
+      "camera": {
+        "from": [-1.22, 2.65, 4.01],
+        "to": [0, 2.08, 0],
+        "fov": 43
+      },
+      "actors": [
+        {
+          "id": "D",
+          "yaw": 3,
+          "action": "rapat",
+          "mood": "datar",
+          "look": -1
+        }
+      ],
+      "caps": [
+        {
+          "s": 0,
+          "e": 0.93,
+          "text": "YAKIN?",
+          "who": "D"
+        }
+      ]
+    },
+    {
+      "duration": 1,
+      "set": "gang",
+      "light": "hujan",
+      "camera": {
+        "from": [0.14, 2.806, 5.45],
+        "to": [-0.03, 1.74, 0],
+        "fov": 43
+      },
+      "actors": [
+        {
+          "id": "E",
+          "prop": "paket",
+          "yaw": -20,
+          "mood": "netral",
+          "seed": 1.49,
+          "look": 6,
+          "carry": [0, 1.69, 0.752]
+        }
+      ],
+      "caps": [
+        {
+          "s": 0,
+          "e": 0.93,
+          "text": "ADA PAKET",
+          "who": "E"
+        }
+      ]
+    },
+    {
+      "duration": 1,
+      "set": "gang",
+      "light": "malam",
+      "camera": {
+        "from": [0.491, 2.937, 4.061],
+        "to": [0.05, 2.084, 0],
+        "fov": 43
+      },
+      "actors": [
+        {
+          "id": "F",
+          "yaw": -11,
+          "action": "rapat"
+        },
+        {
+          "id": "A",
+          "x": 1.096,
+          "z": -2.7,
+          "scale": 0.94,
+          "look": -8
+        },
+        {
+          "id": "C",
+          "x": -1.07,
+          "z": -2,
+          "yaw": 23
+        }
+      ],
+      "caps": [
+        {
+          "s": 0,
+          "e": 0.93,
+          "text": "DI SINI",
+          "who": "F"
+        }
+      ]
+    },
+    {
+      "duration": 1,
+      "set": "rumah",
+      "light": "rumah",
+      "camera": {
+        "from": [-2.207, 3.964, 4.96],
+        "to": [0, 1.53, 0],
+        "fov": 43
+      },
+      "actors": [
+        {
+          "id": "B",
+          "action": "duduk",
+          "nod": 8,
+          "yaw": 4
+        }
+      ],
+      "props": [
+        {
+          "kind": "kursi",
+          "at": [0, 0, -0.07],
+          "yaw": 4
+        },
+        {
+          "kind": "meja",
+          "at": [0.1, 0, 1.36]
+        },
+        {
+          "kind": "catatan",
+          "lines": ["JADWAL", "Senin", "Rabu", "Jumat"],
+          "at": [0.14, 1.37, 1.33],
+          "yaw": 4
+        }
+      ],
+      "caps": [
+        {
+          "s": 0,
+          "e": 0.93,
+          "text": "JADWAL PIKET",
+          "y": 0.779
+        }
+      ]
+    }
+  ]
+}

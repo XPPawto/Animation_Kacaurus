@@ -1,0 +1,143 @@
+<h1 align="center">Kacaurus</h1>
+
+<p align="center">
+  <strong>Skill Codex untuk membuat animasi 3D vertikal berlatar Indonesia.</strong><br>
+  Karakter ekspresif, warna hangat, dan dialog singkat untuk layar ponsel.
+</p>
+
+<p align="center">
+  <a href="#pasang-skill">Pasang skill</a> ·
+  <a href="#adegan-pertama">Coba demo</a> ·
+  <a href="#pakai-di-codex">Contoh prompt</a> ·
+  <a href="references/mesin.md">Panduan mesin</a>
+</p>
+
+![Delapan hasil render Kacaurus, dari ekspresi di ruang tamu sampai tokoh membawa paket di tengah hujan](references/kalibrasi.jpg)
+
+<p align="center"><sub>Delapan frame dari <a href="assets/uji.json">adegan kalibrasi</a> · Three.js · WebGL · 9:16 · 30 fps</sub></p>
+
+## Adegan pertama
+
+<img align="right" width="178" alt="Rio datang membawa buku. Nino menatapnya lalu menjawab bahwa hari ini Minggu." src="references/sapa.gif">
+
+**“Siap belajar?”** Rio menghampiri Nino sambil membawa buku. Nino melirik buku itu, terdiam sebentar, lalu menjawab, **“Ini hari Minggu.”**
+
+Di [`examples/sapa.json`](examples/sapa.json), adegan 4,4 detik ini dibangun dari dua pengambilan gambar. Kamu bisa mengubah jeda komedinya dengan menggeser waktu respons Nino pada `caps` di pengambilan kedua.
+
+Setelah [memasang skill](#pasang-skill), jalankan dari folder Kacaurus.
+
+```sh
+npm run preview
+npm run demo
+```
+
+- `preview` membuat delapan PNG di `out/preview/`.
+- `demo` membuat video senyap di `out/sapa.mp4` dengan ukuran 720 × 1280 piksel.
+
+Gambar bergerak di sini memakai versi GIF yang diperkecil. Gunakan MP4 untuk menilai gerak dan ketajaman teks.
+
+<br clear="right">
+
+## Pasang skill
+
+Siapkan **Git**, **Node.js 20+** dengan npm, serta **Google Chrome** atau Chromium dari Playwright. Ekspor video memerlukan **FFmpeg** dengan `libx264`. Untuk menyertakan audio, sediakan juga **FFprobe** di PATH.
+
+<details open>
+<summary><strong>Windows · PowerShell</strong></summary>
+
+```powershell
+$K = Join-Path $HOME '.agents/skills/kacaurus'
+git clone https://github.com/XPPawto/Animation_Kacaurus.git "$K"
+Set-Location -LiteralPath "$K"
+npm ci
+```
+
+</details>
+
+<details>
+<summary><strong>macOS / Linux · Terminal</strong></summary>
+
+```sh
+git clone https://github.com/XPPawto/Animation_Kacaurus.git "$HOME/.agents/skills/kacaurus"
+cd "$HOME/.agents/skills/kacaurus"
+npm ci
+```
+
+</details>
+
+Jika Chrome belum terpasang, jalankan `npx playwright install chromium` dari folder skill. Untuk menguji pemasangan, jalankan `npm test`. Bila sudah punya skill lokal bernama `kacaurus`, simpan salinannya dahulu atau gunakan folder kosong untuk mencoba renderer secara terpisah.
+
+## Pakai di Codex
+
+Buka sesi baru setelah memasang skill, lampirkan narasi jika ada, lalu panggil `$kacaurus`. Contoh permintaan untuk memeriksa tampilan sebelum produksi.
+
+```text
+$kacaurus
+
+Buat tiga frame uji untuk cerita kurir yang salah alamat saat hujan.
+Tunjukkan paket di tangannya, wajah pemilik rumah yang bingung,
+dan nomor rumah yang ternyata terbalik. Jaga posisi paket di setiap sudut.
+```
+
+Untuk produksi dengan suara sendiri, coba instruksi ini.
+
+```text
+$kacaurus
+
+Buat animasi vertikal dari naskah dan rekaman narasi yang kulampirkan.
+Pertahankan seluruh ucapan. Beri jeda sebelum tokoh menjawab.
+Gunakan teks putih untuk narator dan warna berbeda untuk setiap pembicara.
+Ekspor MP4 720 × 1280, 30 fps, tanpa logo. Periksa langkah dan sinkronisasi.
+```
+
+## Atur adegan sendiri
+
+Satu berkas JSON memuat pemain, kamera, gerakan, properti, dan dialog. Mulailah dari [contoh Rio dan Nino](examples/sapa.json). Salin contoh ke folder proyek, lalu ubah bagian berikut.
+
+| Tujuan | Pengaturan |
+| --- | --- |
+| Menjaga identitas tokoh | Definisikan `cast` sekali. Gunakan `id` yang sama di setiap `shots[].actors`. |
+| Mengubah pakaian | Pilih `kaus`, `jaket`, `bapak`, `kerudung`, `nenek`, atau `hujan`. Atur warna dan aksesori per tokoh. |
+| Membuat tokoh berjalan | `"walk": [0, 1.46, 4, 0.4]` menghasilkan empat langkah selama 1,46 detik. |
+| Mengatur suasana | Pasangkan set `rumah`, `gang`, atau `polos` dengan cahaya `rumah`, `lampu`, `redup`, `siang`, `malam`, atau `hujan`. |
+| Mengatur dialog | Isi `caps` dengan waktu mulai, akhir, dan teks. Tambahkan `who` untuk warna, nama, dan gerak mulut. |
+
+### Periksa satu pergantian kamera
+
+```sh
+node scripts/build.cjs examples/sapa.json --snap 0.5,2.46,2.5,3.4 --width 360 --out out/cek
+```
+
+Waktu `--snap` dihitung sejak awal film. Kamera berpindah pada detik 2,5. Bandingkan dua gambar di sekitar titik itu untuk memeriksa arah tatap dan posisi tangan.
+
+### Ekspor dengan suara
+
+Misalnya, kamu telah menyiapkan `adegan.json` dan `narasi.wav` di folder proyek. Jalankan perintah ini dari folder skill dan sesuaikan jalurnya.
+
+```sh
+node scripts/build.cjs proyek/adegan.json --movie out/cerita.mp4 --audio proyek/narasi.wav --width 720
+```
+
+Renderer memasukkan rekaman yang sudah disiapkan. Waktu dialog dan bentuk mulut mengikuti data adegan. Untuk sinkronisasi yang presisi, isi `phonemes` per frasa. Gunakan nama keluaran baru setiap ekspor agar versi sebelumnya tetap aman.
+
+<details>
+<summary><strong>Jika render terhenti</strong></summary>
+
+| Gejala | Yang bisa diperiksa |
+| --- | --- |
+| Browser tidak ditemukan | Jalankan `npx playwright install chromium` atau arahkan variabel `CHROME` ke berkas aplikasi browser. |
+| Modul Three.js atau Playwright hilang | Jalankan `npm ci` di folder yang memuat `package-lock.json`. Periksa `KACA_NODE` jika memakai dependensi terpisah. |
+| Ukuran video ditolak | Gunakan lebar kelipatan 18, minimal 180 piksel. Tinggi dihitung otomatis. |
+| Audio terlalu panjang | Sesuaikan durasi pengambilan gambar dengan rekaman dan periksa hasilnya memakai `ffprobe`. |
+| Teks terlihat berbeda | Renderer memprioritaskan font Impact lalu beralih ke font lokal yang tersedia. |
+| Tangan menembus benda | Periksa pose sebelum dan sesudah kontak. Gunakan `carry` atau `handWorld` untuk mengatur titik sentuh. |
+
+</details>
+
+## Panduan lanjutan
+
+- [Panduan visual](references/gaya.md) membahas proporsi, warna, pencahayaan, dan tempo komedi.
+- [Panduan mesin](references/mesin.md) menjelaskan format JSON, koordinat, pose, kamera, dan ekspor.
+- [Instruksi skill](SKILL.md) menjelaskan alur kerja Codex dan pemeriksaan sebelum penyerahan.
+
+Seluruh gambar di halaman ini dirender dari berkas contoh dalam repositori. Model, material, dan latar dibangun melalui kode. Repositori ini merupakan implementasi independen.

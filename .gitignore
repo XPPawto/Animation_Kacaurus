@@ -1,0 +1,16 @@
+node_modules/
+out/
+.snaps/
+*.log
+.env
+.env.*
+*.mp4
+*.webm
+*.mov
+*.wav
+*.mp3
+*.m4a
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
