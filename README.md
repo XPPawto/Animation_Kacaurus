@@ -18,7 +18,10 @@
 
 ## Adegan pertama
 
-<img align="right" width="178" alt="Rio datang membawa buku. Nino menatapnya lalu menjawab bahwa hari ini Minggu." src="references/sapa.gif">
+<picture>
+  <source type="image/webp" srcset="references/sapa.webp">
+  <img align="right" width="198" height="352" alt="Rio datang membawa buku. Nino menatapnya lalu menjawab bahwa hari ini Minggu." src="references/sapa.gif">
+</picture>
 
 **“Siap belajar?”** Rio menghampiri Nino sambil membawa buku. Nino melirik buku itu, terdiam sebentar, lalu menjawab, **“Ini hari Minggu.”**
 
@@ -34,7 +37,7 @@ npm run demo
 - `preview` membuat delapan PNG di `out/preview/`.
 - `demo` membuat video senyap di `out/sapa.mp4` dengan ukuran 720 × 1280 piksel.
 
-Gambar bergerak di sini memakai versi GIF yang diperkecil. Gunakan MP4 untuk menilai gerak dan ketajaman teks.
+Pratinjau ini menampilkan seluruh **132 frame pada 30 fps**. Buka [WebP](references/sapa.webp) atau [GIF](references/sapa.gif) untuk melihatnya secara terpisah.
 
 <br clear="right">
 
