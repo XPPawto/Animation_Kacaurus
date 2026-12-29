@@ -1,14 +1,14 @@
 <h1 align="center">Kacaurus</h1>
 
 <p align="center">
-  <strong>Skill Codex untuk membuat animasi 3D vertikal berlatar Indonesia.</strong><br>
+  <strong>Animasi 3D vertikal berlatar Indonesia untuk Codex dan Claude Code.</strong><br>
   Karakter ekspresif, warna hangat, dan dialog singkat untuk layar ponsel.
 </p>
 
 <p align="center">
   <a href="#pasang-skill">Pasang skill</a> ·
   <a href="#adegan-pertama">Coba demo</a> ·
-  <a href="#pakai-di-codex">Contoh prompt</a> ·
+  <a href="#contoh-prompt">Contoh prompt</a> ·
   <a href="references/mesin.md">Panduan mesin</a>
 </p>
 
@@ -42,49 +42,78 @@ Gambar bergerak di sini memakai versi GIF yang diperkecil. Gunakan MP4 untuk men
 
 Siapkan **Git**, **Node.js 20+** dengan npm, serta **Google Chrome** atau Chromium dari Playwright. Ekspor video memerlukan **FFmpeg** dengan `libx264`. Untuk menyertakan audio, sediakan juga **FFprobe** di PATH.
 
-<details open>
-<summary><strong>Windows · PowerShell</strong></summary>
+Pilih folder sesuai aplikasi yang kamu gunakan. Kedua aplikasi membaca [SKILL.md](SKILL.md) dan menjalankan renderer yang sama.
+
+| Aplikasi | Folder untuk semua proyek | Cara memanggil |
+| --- | --- | --- |
+| Claude Code | `~/.claude/skills/kacaurus/` | `/kacaurus` |
+| Codex | `~/.agents/skills/kacaurus/` | `$kacaurus` |
+
+### Claude Code
+
+**Windows · PowerShell**
+
+```powershell
+$K = Join-Path $HOME '.claude/skills/kacaurus'
+git clone https://github.com/XPPawto/Animation_Kacaurus.git "$K"
+npm --prefix "$K" ci
+```
+
+**macOS / Linux · Terminal**
+
+```sh
+K="$HOME/.claude/skills/kacaurus"
+git clone https://github.com/XPPawto/Animation_Kacaurus.git "$K"
+npm --prefix "$K" ci
+```
+
+Buka Claude Code di folder proyek, lalu ketik `/kacaurus` untuk mencari skill di menu perintah. Untuk memasangnya hanya di satu proyek, gunakan `.claude/skills/kacaurus/` di dalam proyek tersebut. Pastikan `SKILL.md` berada tepat di dalam folder `kacaurus`. Lihat [panduan skill Claude Code](https://code.claude.com/docs/en/skills).
+
+> Diuji di Windows dengan Claude Code 2.1.341. Perintah `/kacaurus` terdeteksi pada pemasangan pribadi dan pemasangan khusus proyek. Renderer diuji secara terpisah dengan `npm test`.
+
+### Codex
+
+**Windows · PowerShell**
 
 ```powershell
 $K = Join-Path $HOME '.agents/skills/kacaurus'
 git clone https://github.com/XPPawto/Animation_Kacaurus.git "$K"
-Set-Location -LiteralPath "$K"
-npm ci
+npm --prefix "$K" ci
 ```
 
-</details>
-
-<details>
-<summary><strong>macOS / Linux · Terminal</strong></summary>
+**macOS / Linux · Terminal**
 
 ```sh
-git clone https://github.com/XPPawto/Animation_Kacaurus.git "$HOME/.agents/skills/kacaurus"
-cd "$HOME/.agents/skills/kacaurus"
-npm ci
+K="$HOME/.agents/skills/kacaurus"
+git clone https://github.com/XPPawto/Animation_Kacaurus.git "$K"
+npm --prefix "$K" ci
 ```
 
-</details>
+Buka sesi Codex baru di folder proyek, lalu ketik `$kacaurus` untuk memilih skill.
 
-Jika Chrome belum terpasang, jalankan `npx playwright install chromium` dari folder skill. Untuk menguji pemasangan, jalankan `npm test`. Bila sudah punya skill lokal bernama `kacaurus`, simpan salinannya dahulu atau gunakan folder kosong untuk mencoba renderer secara terpisah.
+### Periksa pemasangan
 
-## Pakai di Codex
+Masuk ke folder skill dengan `Set-Location -LiteralPath "$K"` di PowerShell atau `cd "$K"` di macOS dan Linux. Jika Chrome belum tersedia, jalankan `npx playwright install chromium`. Jalankan `npm test` untuk memeriksa pemasangan, lalu coba [demo](#adegan-pertama).
 
-Buka sesi baru setelah memasang skill, lampirkan narasi jika ada, lalu panggil `$kacaurus`. Contoh permintaan untuk memeriksa tampilan sebelum produksi.
+Jika folder tujuan sudah berisi salinan Git dari repo ini, periksa perubahan lokal terlebih dahulu. Untuk memperbarui salinan yang bersih, jalankan `git -C "$K" pull --ff-only` lalu `npm --prefix "$K" ci` setelah mengatur `$K` sesuai aplikasi.
+
+## Contoh prompt
+
+Kedua contoh bisa dipakai di kedua aplikasi. Sesuaikan perintah pertama dengan aplikasi yang sedang dibuka.
+
+**Claude Code · Uji karakter dari gambar referensi**
 
 ```text
-$kacaurus
-
-Buat tiga frame uji untuk cerita kurir yang salah alamat saat hujan.
-Tunjukkan paket di tangannya, wajah pemilik rumah yang bingung,
-dan nomor rumah yang ternyata terbalik. Jaga posisi paket di setiap sudut.
+/kacaurus Buat tiga frame uji dari gambar karakter yang kulampirkan.
+Pertahankan warna baju, model rambut, dan kacamata saat tokoh
+mengantar paket di tengah hujan. Tunjukkan tampak depan, samping,
+dan ekspresi bingung saat membaca nomor rumah.
 ```
 
-Untuk produksi dengan suara sendiri, coba instruksi ini.
+**Codex · Produksi dengan narasi sendiri**
 
 ```text
-$kacaurus
-
-Buat animasi vertikal dari naskah dan rekaman narasi yang kulampirkan.
+$kacaurus Buat animasi vertikal dari naskah dan rekaman narasi yang kulampirkan.
 Pertahankan seluruh ucapan. Beri jeda sebelum tokoh menjawab.
 Gunakan teks putih untuk narator dan warna berbeda untuk setiap pembicara.
 Ekspor MP4 720 × 1280, 30 fps, tanpa logo. Periksa langkah dan sinkronisasi.
@@ -138,6 +167,6 @@ Renderer memasukkan rekaman yang sudah disiapkan. Waktu dialog dan bentuk mulut 
 
 - [Panduan visual](references/gaya.md) membahas proporsi, warna, pencahayaan, dan tempo komedi.
 - [Panduan mesin](references/mesin.md) menjelaskan format JSON, koordinat, pose, kamera, dan ekspor.
-- [Instruksi skill](SKILL.md) menjelaskan alur kerja Codex dan pemeriksaan sebelum penyerahan.
+- [Instruksi skill](SKILL.md) menjelaskan alur kerja Codex dan Claude Code serta pemeriksaan sebelum penyerahan.
 
 Seluruh gambar di halaman ini dirender dari berkas contoh dalam repositori. Model, material, dan latar dibangun melalui kode. Repositori ini merupakan implementasi independen.

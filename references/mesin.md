@@ -2,10 +2,13 @@
 
 ## Lingkungan render
 
-Ikuti [petunjuk pemasangan](../README.md). Mesin memakai Three.js 0.169 dan Playwright dari `node_modules` di folder skill. Variabel lingkungan `KACA_NODE` dapat menunjuk direktori dependensi lain dan `CHROME` dapat menunjuk berkas aplikasi browser. Renderer memuat modul lokal melalui Playwright. Gunakan folder aset yang kamu percayai. Contoh PowerShell ini dijalankan dari folder proyek dengan skill terpasang di direktori pengguna.
+Ikuti [petunjuk pemasangan](../README.md). Mesin memakai Three.js 0.169 dan Playwright dari `node_modules` di folder skill. Variabel lingkungan `KACA_NODE` dapat menunjuk direktori dependensi lain dan `CHROME` dapat menunjuk berkas aplikasi browser. Renderer memuat modul lokal melalui Playwright. Gunakan folder aset yang kamu percayai. Jalankan contoh PowerShell berikut dari folder proyek. Tentukan `$K` sesuai lokasi pemasangan. Jika sudah mengikuti petunjuk di README, variabel ini sudah terisi di terminal yang sama.
 
 ```powershell
-$K = Join-Path $HOME '.agents/skills/kacaurus'
+# Jika $K belum terisi, hilangkan tanda # pada satu baris sesuai pemasangan.
+# $K = Join-Path $HOME '.claude/skills/kacaurus'    # Claude Code
+# $K = Join-Path $HOME '.agents/skills/kacaurus'    # Codex
+# $K = Join-Path $PWD '.claude/skills/kacaurus'     # Claude Code di root proyek
 node "$K/scripts/build.cjs" ./adegan.json --snap 0,0.4,1.6,2.9 --out ./cek --width 576
 ```
 

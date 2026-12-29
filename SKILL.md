@@ -20,10 +20,14 @@ Buka [delapan frame kalibrasi](references/kalibrasi.jpg) sebelum merancang pemai
 
 Baca [panduan mesin](references/mesin.md) untuk format JSON, pose, properti, lip sync, pencahayaan dan render. Mesin Three.js memakai [shader](assets/look.js), [rig](assets/puppet.js), [set](assets/sets.js) dan [pengatur adegan](assets/stage.js). [Uji statis](assets/uji.json) berisi delapan komposisi terpisah untuk mengecek pemasangan. Buat berkas adegan baru di folder kerja proyek. Salin modul ke proyek bila perlu memperluas kostum atau lokasi. Pertahankan salinan skill induk.
 
-Pastikan dependensi sudah terpasang sesuai [README](README.md). Lihat [contoh dua potongan](examples/sapa.json) untuk gerak jalan dan dialog. Jalankan pemeriksaan berikut dari direktori proyek dengan PowerShell. Sesuaikan `$K` dengan folder yang memuat SKILL.md jika lokasinya berbeda.
+Pastikan dependensi sudah terpasang sesuai [README](README.md). Lihat [contoh dua potongan](examples/sapa.json) untuk gerak jalan dan dialog. Jalankan pemeriksaan dari direktori proyek agar folder keluaran berada bersama berkas proyek.
+
+- Claude Code (`/kacaurus`) menggunakan folder skill `${CLAUDE_SKILL_DIR}`. Gunakan lokasi yang disisipkan Claude Code sebagai nilai `$K`, termasuk saat skill dipasang khusus untuk satu proyek.
+- Codex (`$kacaurus`) menggunakan folder tempat `SKILL.md` ini dimuat. Lokasi pengguna yang umum adalah `~/.agents/skills/kacaurus`.
+
+Contoh PowerShell setelah menetapkan `$K` ke folder skill yang aktif.
 
 ```powershell
-$K = Join-Path $HOME '.agents/skills/kacaurus'
 node "$K/scripts/build.cjs" "$K/assets/uji.json" --snap 0.32,1.32,2.32,3.32,4.32,5.32,6.32,7.32 --width 576 --out ./cek
 ```
 
